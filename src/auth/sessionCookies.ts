@@ -4,6 +4,9 @@ const SESSION_COOKIE_NAME = "session_id";
 
 const sessionCookieOptions = {
   path: "/",
+  httpOnly: true,   // Prevent document.cookie access
+  secure: true,     // HTTPS only
+  sameSite: "lax",  // Allow only top-lv cross-site nav needed by auth
 } satisfies CookieOptions;
 
 type CookieSession = {
