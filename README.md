@@ -2,31 +2,21 @@
 
 Bearly Secure is the intentionally vulnerable starter app for "Learn Web Security in TypeScript." It's a tiny plushie shop built with TypeScript, Express, and SQLite.
 
-> [!IMPORTANT] This README describes the freshly cloned starter project from lesson 1.2. Course assignments will change the app's behavior, but this file remains a reference for the initial baseline.
+> [!IMPORTANT]
+>
+> This README describes the freshly cloned starter project from lesson 1.2. Course assignments will change the app's behavior, but this file remains a reference for the initial baseline.
 
 ## Requirements
 
-- Node.js 24 or newer
+- Node.js 24.14.0 (as pinned in [`.nvmrc`](./.nvmrc))
 - npm
 
 ## Run the Starter
 
-Install the dependencies:
-
 ```sh
-npm install
-```
-
-Seed the local database:
-
-```sh
-npm run db:reset
-```
-
-Start the app at <http://localhost:3000>:
-
-```sh
-npm start
+npm install       # Install the dependencies
+npm run db:reset  # Seed the local database
+npm start         # Start the app at <http://localhost:3000>
 ```
 
 For automatic restarts while editing, use `npm run dev` instead.
