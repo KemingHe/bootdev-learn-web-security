@@ -76,7 +76,11 @@ export function getCurrentSession(
   }
 
   const storedSession = findStoredSession(db, fastHash(token));
-  if (!storedSession || new Date(storedSession.expires_at) <= new Date()) {
+  if (
+    !storedSession                                      // Undefined
+    || new Date(storedSession.expires_at) <= new Date() // Expired
+    || storedSession.revoked_at                         // Revoked
+  ) {
     return undefined;
   }
   const session = { ...storedSession, token };

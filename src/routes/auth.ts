@@ -14,7 +14,11 @@ import {
   clearSessionCookie,
   setSessionCookie,
 } from "../auth/sessionCookies.ts";
-import { createSession, getCurrentSession } from "../auth/sessions.ts";
+import {
+  createSession,
+  getCurrentSession,
+  revokeSession,
+} from "../auth/sessions.ts";
 import { verifyAndConsumeTotpCode } from "../auth/totp.ts";
 import {
   abandonTotpLoginChallenge,
@@ -379,8 +383,19 @@ export function createAuthRouter(deps: Dependencies): Router {
   });
 
   router.post("/logout", (req, res) => {
-    const challengeToken = getTotpLoginChallengeToken(req.header("cookie"));
-    abandonTotpLoginChallenge(db, req.header("cookie"));
+    const cookieHeader = req.header("cookie")
+
+    // Step 1. Revoke server-side session
+    const currentSession = getCurrentSession(db, cookieHeader);
+    if (currentSession) {
+      revokeSession(db, currentSession.session.token);
+    }
+
+    // Step 2. Abandon pending TOTP challenges
+    const challengeToken = getTotpLoginChallengeToken(cookieHeader);
+    abandonTotpLoginChallenge(db, cookieHeader);
+
+    // Step 3. Clear client cookies and redir to home
     clearSessionCookie(res);
     if (challengeToken) {
       clearTotpLoginChallengeCookie(res);
