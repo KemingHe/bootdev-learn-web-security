@@ -53,14 +53,11 @@ export function createAccountRouter(deps: Dependencies): Router {
   router.get("/account", (req, res) => {
     const current = requireAuth(db, req, res);
     if (!current) return;
-    logEvent(
-      "account_accessed",
-      {
-        "userId": current.user.id,
-        "email": current.user.email,
-        "expiresAt": current.session.expires_at,
-      },
-    )
+    logEvent("account_accessed", {
+      userId: current.user.id,
+      email: current.user.email,
+      expiresAt: current.session.expires_at,
+    });
     res.type("html").send(renderAccountPage(current));
   });
 
@@ -176,8 +173,8 @@ export function createAccountRouter(deps: Dependencies): Router {
     }
     const submittedPassword = String(req.body.currentPassword ?? "");
     if (
-      !submittedPassword
-      || !verifyPassword(submittedPassword, current.user.password_hash)
+      !submittedPassword ||
+      !verifyPassword(submittedPassword, current.user.password_hash)
     ) {
       res
         .status(403)

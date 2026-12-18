@@ -62,7 +62,7 @@ export function createApiRouter(deps: Dependencies): Router {
       return;
     }
     if (!apiKey.scope.includes("orders:read")) {
-      res.status(403).json({ error: 'API key missing orders:read scope' });
+      res.status(403).json({ error: "API key missing orders:read scope" });
       return;
     }
     const orders = listAllOrders(db).map((order) => ({

@@ -4,9 +4,9 @@ const SESSION_COOKIE_NAME = "session_id";
 
 const sessionCookieOptions = {
   path: "/",
-  httpOnly: true,   // Prevent document.cookie access
-  secure: true,     // HTTPS only
-  sameSite: "lax",  // Allow only top-lv cross-site nav needed by auth
+  httpOnly: true, // Prevent document.cookie access
+  secure: true, // HTTPS only
+  sameSite: "lax", // Allow only top-lv cross-site nav needed by auth
 } satisfies CookieOptions;
 
 type CookieSession = {
@@ -18,14 +18,10 @@ export function setSessionCookie(
   response: Response,
   session: CookieSession,
 ): void {
-  response.cookie(
-    SESSION_COOKIE_NAME,
-    session.token,
-    {
-      ...sessionCookieOptions,
-      expires: new Date(session.expires_at),
-    },
-);
+  response.cookie(SESSION_COOKIE_NAME, session.token, {
+    ...sessionCookieOptions,
+    expires: new Date(session.expires_at),
+  });
 }
 
 export function clearSessionCookie(response: Response): void {

@@ -382,7 +382,7 @@ export function createAuthRouter(deps: Dependencies): Router {
   });
 
   router.post("/logout", (req, res) => {
-    const cookieHeader = req.header("cookie")
+    const cookieHeader = req.header("cookie");
 
     // Step 1. Revoke server-side session
     const currentSession = getCurrentSession(db, cookieHeader);
@@ -433,9 +433,7 @@ export function createAuthRouter(deps: Dependencies): Router {
       resetToken: token,
       resetLink,
     });
-    res
-      .type("html")
-      .send(renderPasswordResetRequestConfirmationPage());
+    res.type("html").send(renderPasswordResetRequestConfirmationPage());
   });
 
   router.get("/password-reset/:token", (req, res) => {
@@ -445,9 +443,7 @@ export function createAuthRouter(deps: Dependencies): Router {
       res
         .status(404)
         .type("html")
-        .send(
-          renderPasswordResetForm(token, "Invalid reset link"),
-        );
+        .send(renderPasswordResetForm(token, "Invalid reset link"));
       return;
     }
 
@@ -463,9 +459,7 @@ export function createAuthRouter(deps: Dependencies): Router {
       res
         .status(404)
         .type("html")
-        .send(
-          renderPasswordResetForm(token, "Invalid reset link"),
-        );
+        .send(renderPasswordResetForm(token, "Invalid reset link"));
       return;
     }
 
