@@ -1,6 +1,7 @@
 import { Router } from "express";
 import type { Dependencies } from "../dependencies.ts";
 import { getCurrentSession } from "../auth/sessions.ts";
+import { findApiKey } from "../auth/apiKeys.ts";
 import {
   findOrderById,
   listAllOrders,
@@ -49,7 +50,21 @@ export function createApiRouter(deps: Dependencies): Router {
     res.json({ products: listAllProducts(db) });
   });
 
-  router.get("/api/integrations/warehouse/orders", (_req, res) => {
+  router.get("/api/integrations/warehouse/orders", (req, res) => {
+    const apiKeyStr = req.header("x-api-key");
+    if (!apiKeyStr) {
+      res.status(401).json({ error: "Missing API key" });
+      return;
+    }
+    const apiKey = findApiKey(db, apiKeyStr);
+    if (!apiKey) {
+      res.status(401).json({ error: "Invalid API key" });
+      return;
+    }
+    if (!apiKey.scope.includes("orders:read")) {
+      res.status(403).json({ error: 'API key missing orders:read scope' });
+      return;
+    }
     const orders = listAllOrders(db).map((order) => ({
       id: order.id,
       status: order.status,
