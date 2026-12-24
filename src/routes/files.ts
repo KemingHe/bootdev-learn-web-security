@@ -1,7 +1,7 @@
 import { Router } from "express";
 import type { Dependencies } from "../dependencies.ts";
 import { readTaxDocument } from "../uploads/taxDocuments.ts";
-import { requireAuth, requireRole } from "../auth/accessControl.ts";
+import { hasRole, requireAuth, requireRole } from "../auth/accessControl.ts";
 import { sendErrorPage } from "../errors.ts";
 import { findUploadedFileById } from "../uploads/index.ts";
 import { findImportedTaxDocumentById } from "../uploads/importedTaxDocuments.ts";
@@ -20,6 +20,11 @@ export function createFilesRouter(deps: Dependencies): Router {
       return;
     }
 
+    if (!hasRole(current, "admin", "customer", "support")) {
+      sendErrorPage(res, 404, "File Not Found", "We couldn't find that file.");
+      return;
+    }
+
     const fileId = Number(req.params.id);
     if (!Number.isSafeInteger(fileId)) {
       sendErrorPage(res, 404, "File Not Found", "We couldn't find that file.");
@@ -28,6 +33,11 @@ export function createFilesRouter(deps: Dependencies): Router {
 
     const file = findUploadedFileById(db, fileId);
     if (!file) {
+      sendErrorPage(res, 404, "File Not Found", "We couldn't find that file.");
+      return;
+    }
+
+    if (current.user.role == "customer" && file.user_id !== current.user.id) {
       sendErrorPage(res, 404, "File Not Found", "We couldn't find that file.");
       return;
     }
