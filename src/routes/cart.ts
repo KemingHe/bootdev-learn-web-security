@@ -134,7 +134,14 @@ export function createCartRouter(deps: Dependencies): Router {
   return router;
 }
 
+function isValidQuantity(value: unknown): value is string {
+  return typeof value === "string" && /^(0|[1-9]\d?)$/.test(value);
+}
+
 function parseCartQuantity(value: unknown, minimum: 0 | 1): number | undefined {
+  if (!isValidQuantity(value)) {
+    return undefined;
+  }
   const quantity = Number(value);
   return Number.isSafeInteger(quantity) &&
     quantity >= minimum &&
