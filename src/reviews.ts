@@ -19,12 +19,12 @@ export function parseReviewBody(value: unknown): string | undefined {
     return undefined;
   }
 
-  const bodyLength = value.length;
-  if (bodyLength < 1 || bodyLength > MAX_REVIEW_BODY_LENGTH) {
+  const trimmed = value.trim();
+  if (trimmed.length < 1 || trimmed.length > MAX_REVIEW_BODY_LENGTH) {
     return undefined;
   }
 
-  return value;
+  return trimmed;
 }
 
 export function listReviewsForProduct(
