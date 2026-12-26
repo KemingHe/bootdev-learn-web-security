@@ -189,9 +189,20 @@ export function discardExtractedTaxDocumentArchive(
   rmSync(archive.importDirectory, { force: true, recursive: true });
 }
 
-function isInsideDirectory(
-  _directory: string,
-  _candidatePath: string,
-): boolean {
+function isInsideDirectory(directory: string, candidatePath: string): boolean {
+  const root = resolve(directory);
+  const dest = resolve(root, candidatePath);
+  const rPath = relative(root, dest);
+
+  // Banned paths
+  if (
+    rPath === "" || // Root
+    rPath === ".." || // Parent
+    rPath.startsWith(`..${sep}`) || // Beyond root
+    isAbsolute(rPath) // Abs
+  ) {
+    return false;
+  }
+
   return true;
 }
