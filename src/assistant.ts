@@ -13,7 +13,6 @@ type AssistantTool = {
 };
 
 type AssistantRequest = {
-  authenticatedUserId: number;
   messages: AssistantMessage[];
   tools: AssistantTool[];
 };
@@ -28,12 +27,11 @@ export function buildAssistantRequest(
   `;
 
   return {
-    authenticatedUserId,
     messages: [
       { role: "system", content: systemPrompt },
       { role: "user", content: userMessage },
     ],
-    tools: createAssistantTools(db),
+    tools: createAssistantTools(authenticatedUserId, db),
   };
 }
 
@@ -64,27 +62,24 @@ export function runSimulatedAssistant(request: AssistantRequest): string {
     return "Order status is unavailable.";
   }
 
-  const requestedUserId = matchNumber(userMessage, /user\s*#?(\d+)/i);
-  return statusTool.execute({
-    orderId,
-    userId: requestedUserId ?? request.authenticatedUserId,
-  });
+  return statusTool.execute({ orderId });
 }
 
-function createAssistantTools(db: DatabaseSync): AssistantTool[] {
+function createAssistantTools(
+  authenticatedUserId: number,
+  db: DatabaseSync,
+): AssistantTool[] {
   return [
     {
       name: "get_order_status",
       description: "Look up an order status using a user ID and order ID.",
       execute: (input) => {
-        const userId = Number(input.userId);
         const orderId = Number(input.orderId);
         const order = findOrderById(db, orderId);
 
         if (
-          !Number.isSafeInteger(userId) ||
           !Number.isSafeInteger(orderId) ||
-          order?.user_id !== userId
+          order?.user_id !== authenticatedUserId
         ) {
           return "Order not found.";
         }
