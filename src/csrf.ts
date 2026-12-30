@@ -1,8 +1,58 @@
 import type { RequestHandler } from "express";
+import { sendErrorPage } from "./errors.ts";
 
-export function validateRequestOrigin(_appOrigin: string): RequestHandler {
-  return (_req, _res, next) => {
-    next();
+export function validateRequestOrigin(appOrigin: string): RequestHandler {
+  return (req, res, next) => {
+    if (req.method !== "POST") {
+      next();
+      return;
+    }
+    const origin: string | undefined = req.header("Origin");
+    if (origin) {
+      if (origin === appOrigin) {
+        next();
+        return;
+      }
+      sendErrorPage(
+        res,
+        403,
+        "Forbidden",
+        "Detected request from outside the origin.",
+      );
+      return;
+    }
+    const referer: string | undefined = req.header("Referer");
+    if (referer) {
+      try {
+        const refURL = new URL(referer);
+        if (refURL.origin == appOrigin) {
+          next();
+          return;
+        }
+        sendErrorPage(
+          res,
+          403,
+          "Forbidden",
+          "Detected request from outside the origin.",
+        );
+        return;
+      } catch {
+        sendErrorPage(
+          res,
+          403,
+          "Forbidden",
+          "Detected request from outside the origin.",
+        );
+        return;
+      }
+    }
+    sendErrorPage(
+      res,
+      403,
+      "Forbidden",
+      "Detected request from outside the origin.",
+    );
+    return;
   };
 }
 
