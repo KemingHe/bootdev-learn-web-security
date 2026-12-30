@@ -135,7 +135,7 @@ export function createCartRouter(deps: Dependencies): Router {
 }
 
 function parseCartQuantity(value: unknown, minimum: 0 | 1): number | undefined {
-  if (typeof value === "string" && /^(0|[1-9]\d?)$/.test(value)) {
+  if (typeof value !== "string" || !/^(0|[1-9]\d?)$/.test(value)) {
     return undefined;
   }
 
