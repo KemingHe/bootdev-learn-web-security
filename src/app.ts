@@ -65,8 +65,7 @@ export function createApp(deps: Dependencies): express.Express {
     );
     res.set("X-Frame-Options", "SAMEORIGIN"); // Fallback for older browsers
 
-    // On top of same-origin limiting cross-origin reads,
-    //   use ref policy to limit URL info sent with reqs
+    // Prevent sending URL (exposing data) via referer to diff origin
     res.set("Referrer-Policy", "strict-origin-when-cross-origin");
 
     next();
