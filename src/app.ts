@@ -50,18 +50,20 @@ export function createApp(deps: Dependencies): express.Express {
 
   // Middleware
   app.use((_req, res, next) => {
-    const cspNonce = randomBytes(16).toString("base64");
-    res.locals.cspNonce = cspNonce;
     res.set("X-Content-Type-Options", "nosniff"); // Prevent MIME sniffing
 
     // Content Security Policy:
-    // * Allow only same-origin scripts, styles, images, iframes
+    // * Allow same-origin scripts, styles, images, iframes
+    // * Allow trusted inline scripts via per-res cspNonce
     // * Allow data: images
     // * Block plugins, injected base URLs, and form submission to other origins
+    const cspNonce = randomBytes(16).toString("base64");
+    res.locals.cspNonce = cspNonce;
     res.set(
       "Content-Security-Policy",
-      "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      `default-src 'self'; script-src 'self' 'nonce-${cspNonce}'; style-src 'self'; img-src 'self' data:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`,
     );
+
     next();
   });
 
