@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import cors from "cors";
-import express from "express";
+import express, { type Response } from "express";
+import helmet from "helmet";
 import { validateRequestOrigin } from "./csrf.ts";
 import type { Dependencies } from "./dependencies.ts";
 import { errorHandler, sendErrorPage } from "./errors.ts";
@@ -26,28 +27,39 @@ export function createApp(deps: Dependencies): express.Express {
   migrateSensitiveDataAtRest(deps.db, deps.keyring);
   const app = express();
 
-  // Middleware
   app.use((_req, res, next) => {
-    res.set("X-Content-Type-Options", "nosniff"); // Prevent MIME sniffing
-
-    // Content Security Policy:
-    // * Allow same-origin scripts, styles, images, iframes
-    // * Allow trusted inline scripts via per-res cspNonce
-    // * Allow data: images
-    // * Block plugins, injected base URLs, and form submission to other origins
     const cspNonce = randomBytes(16).toString("base64");
     res.locals.cspNonce = cspNonce;
-    res.set(
-      "Content-Security-Policy",
-      `default-src 'self'; script-src 'self' 'nonce-${cspNonce}'; style-src 'self'; img-src 'self' data:; frame-src 'self'; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'`,
-    );
-    res.set("X-Frame-Options", "SAMEORIGIN"); // Fallback for older browsers
-
-    // Prevent sending URL (exposing data) via referer to diff origin
-    res.set("Referrer-Policy", "strict-origin-when-cross-origin");
-
     next();
   });
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          scriptSrc: [
+            "'self'",
+            (_req, res) =>
+              `'nonce-${String((res as Response).locals.cspNonce)}'`,
+          ],
+          styleSrc: ["'self'"],
+          frameSrc: ["'self'"],
+          upgradeInsecureRequests: null,
+        },
+      },
+      referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+      strictTransportSecurity: false,
+      xFrameOptions: { action: "sameorigin" },
+    }),
+  );
+
+  app.use(
+    ["/shipping-widget.css", "/shipping-widget.js"],
+    (_req, res, next) => {
+      res.set("Cross-Origin-Resource-Policy", "cross-origin");
+      next();
+    },
+  );
 
   app.get("/health", (_req, res) => {
     res.json({ ok: true, app: "bearly-secure" });
